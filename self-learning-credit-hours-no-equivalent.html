@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Learning Credit hours</title>
+<style>
+:root{color-scheme:dark;--bg:#10141d;--panel:#191f2c;--panel2:#202838;--line:#303b4e;--text:#eef2f8;--muted:#9aa8ba;--accent:#8bb8ff;--green:#8cddb1;--red:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2940 0%,var(--bg) 55%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(980px,calc(100% - 32px));margin:44px auto 70px}header{margin-bottom:28px}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px;margin:0 0 8px}header p,.muted{color:var(--muted);margin:0}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:24px 0}.tab{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:13px;padding:16px 12px;text-align:left;cursor:pointer;transition:.15s}.tab:hover{border-color:#627b9e}.tab.active{background:#25354c;border-color:var(--accent);box-shadow:0 0 0 1px #8bb8ff22}.tab strong{display:block;font-size:16px}.tab .subject-icon{font-size:25px;display:block;margin-bottom:9px}.tab{min-height:150px}.view[hidden]{display:none!important}.back{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;margin-bottom:18px}.back:hover{color:var(--text);border-color:var(--accent)}.subject-heading{display:flex;align-items:center;gap:12px}.subject-heading .big-icon{font-size:32px}.tab small{color:var(--muted);display:block;margin-top:5px}.tab .hours{font-size:23px;font-weight:700;color:var(--green);margin-top:7px}.tab .total-count{display:inline-flex;align-items:center;margin-top:9px;padding:4px 8px;border-radius:7px;background:#34435a;color:#dceaff;font-size:12px;font-weight:800;border:1px solid #6684a8;letter-spacing:.3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px)}.topline{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.topline h2{margin:0;font-size:23px}.progress{margin:20px 0 22px}.progress-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px}.bar{height:9px;border-radius:99px;background:#30394a;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#6aa8ff,#8cddb1);border-radius:99px;transition:width .2s}
+.complete{background:var(--accent);color:#101827;border:0;border-radius:12px;padding:15px 22px;font-weight:750;font-size:16px;cursor:pointer}.complete:hover{filter:brightness(1.08)}.complete:active{transform:scale(.99)}.duration-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.duration-buttons .complete{flex:1;min-width:130px}.duration-buttons .short{background:#34435a;color:var(--text);border:1px solid #506987}.duration-buttons .long{background:#8cddb1;color:#102219}
+.history-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 12px;gap:12px}.history-head h3{margin:0;font-size:17px}.history{display:flex;flex-direction:column;gap:9px;max-height:620px;overflow:auto;padding-right:3px}.entry{display:flex;justify-content:space-between;align-items:center;gap:15px;background:var(--panel2);border:1px solid #2b3648;border-radius:12px;padding:13px 15px}.entry strong{display:block}.entry small{color:var(--muted)}.entry-right{display:flex;align-items:center;gap:12px}.credit{color:var(--green);font-weight:700;white-space:nowrap}.delete{border:1px solid #485368;background:transparent;color:var(--muted);border-radius:8px;padding:5px 9px;cursor:pointer}.delete:hover{color:var(--red);border-color:var(--red)}.empty{color:var(--muted);padding:28px 15px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.footer{margin-top:15px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:650px){main{margin-top:28px}.tabs{grid-template-columns:repeat(2,1fr)}.tab{padding:13px}.entry{align-items:flex-start}.entry-right{gap:7px}.complete{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Self-Learning Credit hours</h1>
+<p>Track your independent study sessions, one hour at a time.</p>
+</header>
+<section id="homeView" class="view">
+<nav class="tabs" id="tabs" aria-label="Subjects"></nav>
+</section>
+<section id="subjectView" class="view" hidden>
+<button class="back" id="backBtn">← Back to subjects</button>
+<section class="panel">
+<div class="topline">
+<div class="subject-heading"><span class="big-icon" id="subjectIcon"></span><div><h2 id="subjectTitle">Programming</h2><p class="muted" id="targetText">Weekly target: 4 hours</p></div></div>
+</div>
+<div class="add-session">
+<p class="muted">Choose how long you studied:</p>
+<div class="duration-buttons">
+<button class="complete short" data-minutes="30">＋ 30 minutes</button>
+<button class="complete short" data-minutes="45">＋ 45 minutes</button>
+<button class="complete long" data-minutes="60">＋ 1 hour</button>
+</div>
+</div>
+<div class="progress">
+<div class="progress-head"><strong>This week</strong><span id="progressText" class="muted">0 / 4 hours</span></div>
+<div class="bar"><div class="fill" id="progressFill"></div></div>
+</div>
+<div class="history-head"><h3>Session history</h3><span class="muted" id="sessionCount">0 sessions</span></div>
+<div class="history" id="history"></div>
+<div class="footer"><span>Each completed session = 1 study hour.</span><span>Records are saved in this browser.</span></div>
+</section>
+</section>
+</main>
+<script>
+const subjects = [
+  {name:"Programming", target:4, icon:"💻"},
+  {name:"Chemistry", target:3, icon:"🧪"},
+  {name:"Physics", target:2, icon:"⚛️"},
+  {name:"Robotics / Electronics", target:2, icon:"🤖"}
+];
+const cutoff = new Date(2027, 6, 25, 23, 59, 59);
+const start = new Date(2026, 11, 20);
+const key = "selfLearningCreditHours_v1";
+let records = [];
+try { records = JSON.parse(localStorage.getItem(key) || "[]"); if(!Array.isArray(records)) records=[]; } catch { records=[]; }
+let active = 0;
+const $ = id => document.getElementById(id);
+const save = () => localStorage.setItem(key, JSON.stringify(records));
+function weekStart(date){
+  const d = new Date(date); d.setHours(0,0,0,0);
+  const day = (d.getDay()+6)%7; d.setDate(d.getDate()-day); return d;
+}
+function sameWeek(a,b){return weekStart(a).getTime()===weekStart(b).getTime();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+  $("tabs").innerHTML = subjects.map((s,i)=>{
+    const subjectRecords=records.filter(r=>r.subject===s.name);
+    const weeklyMinutes=subjectRecords.filter(r=>sameWeek(new Date(r.date),new Date())).reduce((sum,r)=>sum+(r.minutes||60),0);
+    const totalMinutes=subjectRecords.reduce((sum,r)=>sum+(r.minutes||60),0);
+    const totalSessions=Number((totalMinutes/60).toFixed(2));
+    const fmt=mins=>Number.isInteger(mins/60)?`${mins/60}h`:`${(mins/60).toFixed(2).replace(/0+$/,"").replace(/\\.$/,"")}h`;
+    return `<button class="tab" data-index="${i}"><span class="subject-icon">${s.icon}</span><strong>${esc(s.name)}</strong><div class="hours">${s.target} hrs / week</div><small>${fmt(weeklyMinutes)} / ${s.target} hrs this week</small><span class="total-count">TOTAL: ${totalSessions} ${totalSessions===1?'SESSION':'SESSIONS'}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+    active=Number(b.dataset.index);
+    $("homeView").hidden=true;
+    $("subjectView").hidden=false;
+    renderSubject();
+  }));
+  renderSubject();
+}
+function renderSubject(){
+  const subject=subjects[active], own=records.filter(r=>r.subject===subject.name).sort((a,b)=>b.date.localeCompare(a.date));
+  const weeklyMinutes=own.filter(r=>sameWeek(new Date(r.date),new Date())).reduce((sum,r)=>sum+(r.minutes||60),0);
+  const weeklyHours=weeklyMinutes/60;
+  const formatHours=mins=>Number.isInteger(mins/60)?`${mins/60}`:`${(mins/60).toFixed(2).replace(/0+$/,"").replace(/\\.$/,"")}`;
+  $("subjectTitle").textContent=subject.name;
+  $("subjectIcon").textContent=subject.icon;
+  $("targetText").textContent=`Weekly target: ${subject.target} hours`;
+  $("progressText").textContent=`${formatHours(weeklyMinutes)} / ${subject.target} hours`;
+  $("progressFill").style.width=Math.min(100,weeklyHours/subject.target*100)+"%";
+  const totalMinutes=own.reduce((sum,r)=>sum+(r.minutes||60),0);
+  const totalSessions=Number((totalMinutes/60).toFixed(2));
+  $("sessionCount").textContent=`${totalSessions} ${totalSessions===1?'session':'sessions'} · ${own.length} entries`;
+  $("history").innerHTML=own.length?own.map(r=>{
+    const d=new Date(r.date);
+    return `<div class="entry"><div><strong>${d.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})}</strong><small>${d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})} · Session completed</small></div><div class="entry-right"><span class="credit">+${r.minutes||60} min</span><button class="delete" data-id="${esc(r.id)}" aria-label="Delete session">Delete</button></div></div>`;
+  }).join(""):`<div class="empty">No sessions recorded yet. Complete your first session to start your history.</div>`;
+}
+$("backBtn").addEventListener("click",()=>{
+  $("subjectView").hidden=true;
+  $("homeView").hidden=false;
+  render();
+});
+$("history").addEventListener("click", event => {
+  const button = event.target.closest(".delete");
+  if (!button) return;
+  const id = button.dataset.id;
+  if (!id) return;
+  if (confirm("Delete this session record?")) {
+    records = records.filter(record => String(record.id) !== String(id));
+    save();
+    render();
+  }
+});
+document.querySelectorAll("[data-minutes]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const now=new Date();
+    if(now<start){alert("Session logging opens on December 20, 2026.");return;}
+    if(now>cutoff){alert("The tracking period ended on July 25, 2027.");return;}
+    records.push({
+      id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),
+      subject:subjects[active].name,
+      date:now.toISOString(),
+      minutes:Number(button.dataset.minutes)
+    });
+    save();
+    render();
+    $("homeView").hidden=true;
+    $("subjectView").hidden=false;
+  });
+});
+render();
+</script>
+</body>
+</html>
